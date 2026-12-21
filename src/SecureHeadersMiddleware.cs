@@ -244,7 +244,8 @@ public class SecureHeadersMiddleware
             temporaryDictionary.Add(Constants.ContentSecurityPolicyReportOnlyHeaderName,
                 _config.ContentSecurityPolicyReportOnlyConfiguration.BuildHeaderValue());
         }
-        else if (_config.UseContentSecurityPolicy)
+
+        if (_config.UseContentSecurityPolicy)
         {
             temporaryDictionary.Add(Constants.ContentSecurityPolicyHeaderName,
                 _config.ContentSecurityPolicyConfiguration.BuildHeaderValue());

@@ -105,7 +105,12 @@ For testing CSP policies without enforcing them:
     upgradeInsecureRequests: false)
 ```
 
-This sends the `Content-Security-Policy-Report-Only` header instead of `Content-Security-Policy`, allowing you to test policies without breaking functionality.
+This sends the `Content-Security-Policy-Report-Only` header, which reports violations to `reportUri` without blocking anything, allowing you to test policies without breaking functionality.
+
+It can be combined with `UseContentSecurityPolicy`, in which case both headers are sent: the enforcing policy blocks, and the report-only policy reports. Call `SetCspUris` and `SetCspSandBox` after the methods which set up the policies they are meant for, as they only apply to policies which already exist.
+
+{: .warning }
+> Before version 11.0.1, configuring both an enforcing and a report-only policy sent only `Content-Security-Policy-Report-Only`, and silently dropped the enforcing `Content-Security-Policy` header. If you configure both, upgrade to 11.0.1 or later. See [GHSA-627x-g782-38qh](https://github.com/GaProgMan/OwaspHeaders.Core/security/advisories/GHSA-627x-g782-38qh).
 
 {: .note }
 > This method was previously called `UseContentSecurityPolicyReportOnly`. The old name is still available in version 11, but is marked `[Obsolete]` and will be removed in version 12.

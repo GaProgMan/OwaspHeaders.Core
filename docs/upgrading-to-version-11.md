@@ -179,7 +179,9 @@ Changelog: [Configuration is validated at startup](./changelog#configuration-is-
 
 ### Report-only Content-Security-Policy is fixed
 
-Three defects in report-only mode, present since it was added, are fixed. Two of the fixes change behaviour:
+Four defects in report-only mode, present since it was added, are fixed: three in 11.0.0, and one in 11.0.1. Three of the fixes change behaviour:
+
+- **An enforcing policy is no longer dropped when a report-only policy is also configured** (11.0.1). Calling both `UseContentSecurityPolicy` (or `UseDefaultContentSecurityPolicy`) and `UseContentSecurityPolicyReportUriOnly` used to send only `Content-Security-Policy-Report-Only`, so the enforcing policy was never applied. Both headers are now sent, so **browsers will start blocking whatever your enforcing policy disallows**. Test that policy before you deploy the upgrade. See [GHSA-627x-g782-38qh](https://github.com/GaProgMan/OwaspHeaders.Core/security/advisories/GHSA-627x-g782-38qh).
 
 - **Report-only headers now include their directives.** `SetCspUris` and `SetCspSandBox` used to be ignored in report-only mode, so `Content-Security-Policy-Report-Only` carried no directives and reported nothing. It now carries what you configured, so **browsers will start sending violation reports to your `report-uri`**. Make sure that endpoint is ready for them. A report-only policy never blocks anything.
 - **Passing `useXContentSecurityPolicy: true` to `UseContentSecurityPolicyReportUriOnly` or `UseContentSecurityPolicyReportOnly` now throws** when the pipeline is built. X-Content-Security-Policy has no report-only form. To emit it, pass `useXContentSecurityPolicy: true` to `UseContentSecurityPolicy` instead; a later report-only call no longer switches it off.

@@ -119,12 +119,32 @@ git_init() { git -C "$1" init -q && git -C "$1" -c user.name=smoke -c user.email
 
 echo "Testing OwaspHeaders.Core $version from $feed"
 
+# Unpacks a zip archive ($1) into a directory ($2). Git Bash's unzip comes from Git for Windows,
+# which only ships it incidentally: 2.56.1.windows.2 dropped it, breaking windows-latest
+# (https://github.com/git-for-windows/git/issues/6585), so this cannot rely on it. Windows has
+# shipped bsdtar, which reads zip archives, as System32\tar.exe since Windows 10 1803, as the
+# Git for Windows maintainers suggest. Git Bash's own tar is GNU tar, which cannot read zip
+# archives, hence the full path.
+extract_zip() {
+    mkdir -p "$2"
+    if command -v unzip >/dev/null; then
+        unzip -q "$1" -d "$2"
+    elif [[ -x /c/Windows/System32/tar.exe ]]; then
+        /c/Windows/System32/tar.exe -xf "$1" -C "$2"
+    else
+        echo "Neither unzip nor System32\\tar.exe is available to unpack $1"
+        exit 1
+    fi
+}
+
 echo "Package contents"
-entries="$(unzip -l "$nupkg")"
+unpacked="$work/unpacked"
+extract_zip "$nupkg" "$unpacked"
+entries="$(cd "$unpacked" && find . -type f | sed 's#^\./##')"
 for entry in build/OwaspHeaders.Core.targets skills/owaspheaders-core/SKILL.md skills/owaspheaders-core/.gitignore; do
-    if grep -q " $entry\$" <<<"$entries"; then pass "nupkg contains $entry"; else fail "nupkg contains $entry"; fi
+    if grep -qx "$entry" <<<"$entries"; then pass "nupkg contains $entry"; else fail "nupkg contains $entry"; fi
 done
-if grep -q " buildTransitive/" <<<"$entries"; then fail "nupkg has no buildTransitive/"; else pass "nupkg has no buildTransitive/"; fi
+if grep -q "^buildTransitive/" <<<"$entries"; then fail "nupkg has no buildTransitive/"; else pass "nupkg has no buildTransitive/"; fi
 
 echo "Installs into a git repository"
 repo="$work/installs"
@@ -135,7 +155,7 @@ expect_file "$repo/.agents/skills/owaspheaders-core/SKILL.md" "SKILL.md in .agen
 expect_file "$repo/.claude/skills/owaspheaders-core/SKILL.md" "SKILL.md in .claude/skills"
 expect_file "$repo/.agents/skills/owaspheaders-core/.gitignore" ".gitignore in .agents/skills"
 expect_file "$repo/.claude/skills/owaspheaders-core/.gitignore" ".gitignore in .claude/skills"
-if cmp -s "$repo/.claude/skills/owaspheaders-core/SKILL.md" <(unzip -p "$nupkg" skills/owaspheaders-core/SKILL.md); then
+if cmp -s "$repo/.claude/skills/owaspheaders-core/SKILL.md" "$unpacked/skills/owaspheaders-core/SKILL.md"; then
     pass "installed SKILL.md matches the packed one"
 else
     fail "installed SKILL.md matches the packed one"

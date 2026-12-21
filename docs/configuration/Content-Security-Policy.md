@@ -110,7 +110,7 @@ This sends the `Content-Security-Policy-Report-Only` header, which reports viola
 It can be combined with `UseContentSecurityPolicy`, in which case both headers are sent: the enforcing policy blocks, and the report-only policy reports. Call `SetCspUris` and `SetCspSandBox` after the methods which set up the policies they are meant for, as they only apply to policies which already exist.
 
 {: .warning }
-> Before version 11.0.1, configuring both an enforcing and a report-only policy sent only `Content-Security-Policy-Report-Only`, and silently dropped the enforcing `Content-Security-Policy` header. If you configure both, upgrade to 11.0.1 or later. See [GHSA-627x-g782-38qh](https://github.com/GaProgMan/OwaspHeaders.Core/security/advisories/GHSA-627x-g782-38qh).
+> Before versions 11.0.1 and 10.5.2, configuring both an enforcing and a report-only policy sent only `Content-Security-Policy-Report-Only`, and silently dropped the enforcing `Content-Security-Policy` header. If you configure both, upgrade to 11.0.1 or later, or to 10.5.2 if you are still on version 10. See [GHSA-627x-g782-38qh](https://github.com/GaProgMan/OwaspHeaders.Core/security/advisories/GHSA-627x-g782-38qh).
 
 {: .note }
 > This method was previously called `UseContentSecurityPolicyReportOnly`. The old name is still available in version 11, but is marked `[Obsolete]` and will be removed in version 12.

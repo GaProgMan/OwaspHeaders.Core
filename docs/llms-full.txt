@@ -231,7 +231,7 @@ From version 11, building a project which references OwaspHeaders.Core writes an
 - `SecureHeadersMiddlewareConfiguration` setters restricted to `internal`; configure through `SecureHeadersBuilder` methods only
 - New configure-delegate API, `app.UseSecureHeadersMiddleware(opt => ...)`; the build-then-pass API is `[Obsolete]` and will be removed in version 12
 - Configuration is validated while the request pipeline is built, so an invalid configuration stops the application from starting
-- Report-only Content-Security-Policy fixes; from 11.0.1, configuring both an enforcing and a report-only policy sends both headers (earlier versions silently dropped the enforcing one)
+- Report-only Content-Security-Policy fixes; from 11.0.1, configuring both an enforcing and a report-only policy sends both headers (earlier versions silently dropped the enforcing one; the fix is backported to 10.5.2)
 - Nullable reference types enabled and the public API fully annotated
 - Installs an agent skill for coding agents into the consuming repository on build (see Agent Skill above)
 - Upgrade guide, covering breaking API changes, behavioural changes and opt-outs: https://gaprogman.github.io/OwaspHeaders.Core/upgrading-to-version-11
